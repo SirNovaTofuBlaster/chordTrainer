@@ -144,20 +144,74 @@ const OPEN = {
 };
 const EASY_F = { frets: [N,N,3,2,1,1], fingers: [0,0,3,2,1,1], barre: { from: 4, to: 5, fret: 1 }, base: 1, label: "Easy version" };
 
+
+// ---- Fingering solver ----
+// Given the frets for six strings (null = muted, 0 = open) it finds which finger goes where, or returns null
+// when no human hand can make the shape. Rules: four fingers; one finger sits on one fret only (but may lie flat
+// across neighbouring strings at that fret); a finger never lies over an open string; a higher-numbered finger never
+// sits lower on the neck than a lower-numbered one; the hand spans at most four frets.
+function fingerFrets(frets) {
+  const pressed = frets.map((f, i) => f > 0 ? i : -1).filter(i => i >= 0), fingers = Array(6).fill(0);
+  if (!pressed.length) return { fingers, barre: null };
+  const minF = Math.min(...pressed.map(i => frets[i])), maxF = Math.max(...pressed.map(i => frets[i]));
+  if (maxF - minF > 3) return null;
+  const fretList = [...new Set(pressed.map(i => frets[i]))].sort((a, b) => a - b);
+  const blocksFor = F => {
+    const ss = pressed.filter(i => frets[i] === F), out = [];
+    const rec = (k, cur) => {
+      if (k === ss.length) { out.push(cur.map(b => b.slice())); return; }
+      const s = ss[k];
+      cur.push([s]); rec(k + 1, cur); cur.pop();
+      if (cur.length) {
+        const blk = cur[cur.length - 1], first = blk[0];
+        let ok = true; for (let i = first; i <= s; i++) if (frets[i] === 0 || (frets[i] > 0 && frets[i] < F)) ok = false;
+        if (ok) { blk.push(s); rec(k + 1, cur); blk.pop(); }
+      }
+    };
+    rec(0, []); return out;
+  };
+  let best = null;
+  const options = fretList.map(blocksFor);
+  const pick = (k, groups) => {
+    if (k === fretList.length) {
+      if (groups.length > 4) return;
+      const idx = groups.map((_, i) => i), choose = (n, start, cur, acc) => {
+        if (cur.length === n) { acc.push(cur.slice()); return; }
+        for (let f = start; f <= 4; f++) { cur.push(f); choose(n, f + 1, cur, acc); cur.pop(); }
+      };
+      const combos = []; choose(groups.length, 1, [], combos);
+      for (const fg of combos) {
+        let cost = 0;
+        if (fg[0] !== 1) cost += 1.5 * (fg[0] - 1);
+        groups.forEach((g, i) => {
+          if (g.blk.length > 1) cost += 0.8 * (g.blk.length - 1) * (fg[i] === 1 ? 0.3 : 1);
+          if (fg[i] === 4) cost += 0.4;
+          if (i > 0) {
+            const df = g.fret - groups[i - 1].fret, dg = fg[i] - fg[i - 1];
+            cost += 0.7 * Math.max(0, dg - df) + 1.0 * Math.max(0, df - dg);
+          }
+        });
+        if (!best || cost < best.cost - 1e-9) best = { cost, groups, fg };
+      }
+      return;
+    }
+    for (const blocks of options[k]) pick(k + 1, groups.concat(blocks.map(b => ({ fret: fretList[k], blk: b }))));
+  };
+  pick(0, []);
+  if (!best) return null;
+  let barre = null;
+  best.groups.forEach((g, i) => {
+    g.blk.forEach(s => fingers[s] = best.fg[i]);
+    if (best.fg[i] === 1 && g.fret === minF && g.blk.length > 1) barre = { from: g.blk[0], to: g.blk[g.blk.length - 1], fret: minF };
+  });
+  return { fingers, barre };
+}
+
 function movable(shape, fret, label) {
   const frets = shape.map(r => r === null ? null : r + fret);
-  const rel0 = shape.map((r, i) => r === 0 ? i : -1).filter(i => i >= 0);
-  const fingers = Array(6).fill(0);
-  let barre = null;
-  const others = shape.map((r, i) => ({ r, i })).filter(x => x.r > 0).sort((a, b) => a.r - b.r || a.i - b.i);
-  let n = 1;
-  if (fret > 0) {
-    if (rel0.length >= 2) { barre = { from: Math.min(...rel0), to: Math.max(...rel0), fret }; rel0.forEach(i => fingers[i] = 1); }
-    else if (rel0.length === 1) fingers[rel0[0]] = 1;
-    n = 2;
-  }
-  others.forEach(x => { fingers[x.i] = Math.min(n++, 4); });
-  return { frets, fingers, barre, base: fret > 0 ? fret : 1, label };
+  const fg = fingerFrets(frets);
+  if (!fg) return null;
+  return { frets, fingers: fg.fingers, barre: fg.barre, base: fret > 0 ? fret : 1, label };
 }
 function chordName(root, typeId, bass) { return root + TYPE[typeId].sym + (bass && pcOf(bass) !== pcOf(root) ? "/" + bass : ""); }
 // Bass notes you can put under a chord: its own notes first (inversions), then the rest.
@@ -215,23 +269,12 @@ function generatedVoicings(root, typeId, bass) {
       if (!fretted.length) return null;
       const maxF = Math.max(...fretted.map(i => fr[i])), minF = Math.min(...fretted.map(i => fr[i]));
       if (base > 0 && minF !== base && base > 1) return null;
-      const atMin = fretted.filter(i => fr[i] === minF);
-      let barre = null;
+      const fgr = fingerFrets(fr);
+      if (!fgr) return null;
+      const fingers = fgr.fingers, barre = fgr.barre;
       const openCount = snd.filter(i => fr[i] === 0).length;
-      if (atMin.length >= 2 && (openCount === 0 || fretted.length > 4)) {
-        const a = Math.min(...atMin), b = Math.max(...atMin);
-        const inside = snd.filter(i => i > a && i < b);
-        if (inside.some(i => fr[i] < minF)) barre = null; else barre = { from: a, to: b, fret: minF };
-      }
-      const fingers = Array(6).fill(0); let n = 1;
-      if (barre) { atMin.forEach(i => fingers[i] = 1); n = 2; }
-      const rest = fretted.filter(i => !(barre && fr[i] === minF)).sort((x, y) => fr[x] - fr[y] || x - y);
-      if (rest.length + (barre ? 1 : 0) > 4) return null;
-      rest.forEach(i => { fingers[i] = n++; });
-      if (!barre && fretted.length > 4) return null;
-      if (!barre && openCount === 0 && atMin.length >= 2) return null;
       const open = snd.filter(i => fr[i] === 0).length, muted = 6 - snd.length;
-      const score = (rest.length + (barre ? 1 : 0)) * 1.0 + muted * 0.5 - open * 0.6 - snd.length * 0.4 + minF * 0.12 + (maxF - minF) * 0.3 + (open > 0 && maxF > 4 ? 2.5 : 0);
+      const score = new Set(fingers.filter(Boolean)).size * 1.0 + (barre ? 0.3 : 0) + muted * 0.5 - open * 0.6 - snd.length * 0.4 + minF * 0.12 + (maxF - minF) * 0.3 + (open > 0 && maxF > 4 ? 2.5 : 0);
       return { frets: fr, fingers, barre, base: maxF <= 4 ? 1 : minF, score, open: open > 0 };
     };
     rec(0);
@@ -254,19 +297,18 @@ const SLASH = {
   "E|min|B": [N,2,2,0,0,0], "D|min|C": [N,3,0,2,3,1], "D|min|F": [N,N,3,2,3,1], "D|min|A": [N,0,0,2,3,1], "B|min|A": [N,0,4,4,3,2],
 };
 function autoFinger(frets) {
-  const fretted = frets.map((f, i) => f > 0 ? i : -1).filter(i => i >= 0), fingers = Array(6).fill(0);
-  const minF = Math.min(...fretted.map(i => frets[i])), atMin = fretted.filter(i => frets[i] === minF);
-  let barre = null, n = 1;
-  if (fretted.length > 4 && atMin.length >= 2) { barre = { from: Math.min(...atMin), to: Math.max(...atMin), fret: minF }; atMin.forEach(i => fingers[i] = 1); n = 2; }
-  fretted.filter(i => !(barre && frets[i] === minF)).sort((a, b) => frets[a] - frets[b] || a - b).forEach(i => { fingers[i] = Math.min(n++, 4); });
-  return { frets, fingers, barre, base: 1, label: barre ? "Barre, fret " + minF : "Open" };
+  const fg = fingerFrets(frets); if (!fg) return null;
+  const fretted = frets.filter(f => f > 0), minF = fretted.length ? Math.min(...fretted) : 1;
+  return { frets, fingers: fg.fingers, barre: fg.barre, base: 1, label: fg.barre ? "Barre, fret " + minF : "Open" };
 }
 function chordVoicings(root, typeId, bass) {
   if (bass && pcOf(bass) !== pcOf(root)) {
     const key = Object.keys(SLASH).find(k => { const [r, ty, b] = k.split("|"); return ty === typeId && pcOf(r) === pcOf(root) && pcOf(b) === pcOf(bass); });
     const gen = generatedVoicings(root, typeId, bass);
     if (!key) return gen;
-    const first = autoFinger(SLASH[key]), k0 = first.frets.join(",");
+    const first = autoFinger(SLASH[key]);
+    if (!first) return gen;
+    const k0 = first.frets.join(",");
     return [first, ...gen.filter(v => v.frets.join(",") !== k0)].slice(0, 3);
   }
   const out = [], seen = new Set(), pc = pcOf(root);
@@ -278,7 +320,7 @@ function chordVoicings(root, typeId, bass) {
   if (E_SHAPES[typeId]) cands.push(movable(E_SHAPES[typeId], (pc - 4 + 12) % 12, "E shape"));
   if (typeId === "69") cands.push(movable([N,1,0,0,1,1], (pc - 9 + 12 - 1 + 12) % 12, "A shape"));
   else if (A_SHAPES[typeId]) cands.push(movable(A_SHAPES[typeId], (pc - 9 + 12) % 12, "A shape"));
-  cands.sort((a, b) => a.base - b.base).forEach(v => {
+  cands.filter(Boolean).sort((a, b) => a.base - b.base).forEach(v => {
     if (v.base === 1 && !v.barre && v.frets.every(f => f === null || f <= 4) && v.frets.some(f => f === 0)) v.label = "Open";
     else v.label = (v.barre ? "Barre" : "Movable") + ", " + v.label + ", fret " + (v.base);
     add(v);

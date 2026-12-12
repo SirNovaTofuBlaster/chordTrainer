@@ -21,3 +21,7 @@ Guitar chords, scales and practice tools, with a left-handed and right-handed sw
 - Four colour themes (light, blue, black, sand) plus one that matches your device
 
 The page is a single `index.html`. To change it, edit the files in `src/` and run `python3 build.py`.
+
+## Checking the chord shapes
+
+`node tools/audit.js` checks every chord shape on the site (all chord types on all 12 notes, plus every slash chord). For each shape it confirms the notes are right, that a human hand can finger it (four fingers, no finger on two frets, no finger over an open string, a reachable stretch), and that it fits in the diagram. It should end with `TOTAL problems: 0`.
