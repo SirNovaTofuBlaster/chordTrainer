@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1D2733"/><stop offset="1" stop-color="#0B0F14"/>
+    </linearGradient>
+    <linearGradient id="pick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2AE6B"/><stop offset="1" stop-color="#D9782F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- guitar pick -->
+  <path d="M256 92 C 352 92 404 126 404 186 C 404 262 324 352 270 412 Q 256 428 242 412 C 188 352 108 262 108 186 C 108 126 160 92 256 92 Z" fill="url(#pick)"/>
+  <g stroke="#1B1006" stroke-linecap="round">
+    <line x1="192" y1="158" x2="320" y2="158" stroke-width="13"/>
+    <g stroke-width="5">
+      <line x1="196" y1="200" x2="316" y2="200"/>
+      <line x1="196" y1="242" x2="316" y2="242"/>
+      <line x1="196" y1="284" x2="316" y2="284"/>
+      <line x1="196.0" y1="158" x2="196.0" y2="284"/>
+      <line x1="220.0" y1="158" x2="220.0" y2="284"/>
+      <line x1="244.0" y1="158" x2="244.0" y2="284"/>
+      <line x1="268.0" y1="158" x2="268.0" y2="284"/>
+      <line x1="292.0" y1="158" x2="292.0" y2="284"/>
+      <line x1="316.0" y1="158" x2="316.0" y2="284"/>
+    </g>
+  </g>
+  <g fill="#1B1006"><circle cx="220.0" cy="179.0" r="15"/><circle cx="268.0" cy="221.0" r="15"/><circle cx="292.0" cy="263.0" r="15"/></g>
+</svg>

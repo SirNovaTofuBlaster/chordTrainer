@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chord Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#10151C">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chords">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="Guitar chords, scales and practice tools with a left-handed and right-handed switch.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -571,6 +580,11 @@ svg.chord .fnum.cur { fill: var(--on-accent); }
 .vid-note { font-size: .85rem; margin: 0; }
 @media (pointer: coarse) { .vid-form input { min-height: 44px; font-size: 16px; } .vid-bar input { min-height: 36px; } }
 
+/* app logo next to the name */
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand-logo { width: 28px; height: 28px; border-radius: 7px; flex: none; }
+@media (max-width: 480px) { .brand-logo { display: none; } }
+
 body { margin: 0; }
 </style>
 </head>
@@ -578,7 +592,7 @@ body { margin: 0; }
 <script>try{var s=localStorage.getItem("ct-skin");if(s)document.documentElement.dataset.skin=s;}catch(e){}</script>
 <header class="bar">
   <div class="wrap">
-    <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home">chord<span>Trainer</span></a>
+    <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
     <nav class="jump" aria-label="Sections">
       <a href="#chords">Chords</a><a href="#mine">My chords</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#practice">Trainer</a><a href="#strumming">Strumming</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#reference">Tuning</a>
     </nav>
@@ -2722,6 +2736,7 @@ try {
   const u = localStorage.getItem("ct-vurl"); if (u) $("vid-url").value = u;
 } catch (e) {}
 
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
