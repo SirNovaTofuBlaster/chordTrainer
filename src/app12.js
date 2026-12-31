@@ -25,6 +25,33 @@
     ["C and G: warm and thankful", "The sunny side. Nice after a long minor loop.", "C G Am Em D", [["Cadd9", "warmer than C"], ["Fmaj7", "dreamy, no barre needed"], ["Cmaj7", "lift one finger from C"], ["Dsus4", "resolves back to D"]], ["C G Am Fmaj7", "G Cadd9 Em D", "C Cmaj7 Fmaj7 G", "G D Am C"]],
     ["Drone chords: the thin string never moves", "The thinnest string is open in every one of these, so one note rings through the whole loop. This gives the trance feel.", "Am Asus2 Em C Fmaj7", [["Cmaj7", "dreamy"], ["Am7", "soft"], ["Cadd9", "warm"]], ["Am Asus2", "Em C Asus2 Em", "Am Cmaj7 Fmaj7 Em", "Fmaj7 Am"]],
   ].map(([name, note, core, extra, orders]) => ({ name, note, core: core.split(" "), extra, orders: orders.map(o => o.split(" ")) }));
+  // Real songs: title, artist, main chords, one line of them in order, capo, note, chord page. No lyrics here.
+  const CC = "https://www.cifraclub.com.br/";
+  const REAL = [
+    ["No barre chords", [
+      ["Olha o Beija-flor", "Aya Rezos", "Em G", "Em G", 2, "Two chords for the whole song.", CC + "aya-rezos/olha-o-beija-flor/"],
+      ["Cura da Floresta", "Txai Fernando", "Em Am G", "Am Em G Em", 0, "Three chords you already know.", CC + "txai-fernando/cura-da-floresta/"],
+      ["Rezo Para Amar", "com fé, CAFE", "Em Am C D", "Em Am", 0, "The verse goes back and forth between Em and Am.", "https://www.cifras.com.br/cifra-viola/com-fe-cafe/rezo-para-amar"],
+      ["Canto de Permissão", "Runuã Rezo", "Em Am C D", "Em C D Em", 0, "This order is the intro. The verse moves between Em and Am.", CC + "runua-rezo/canto-de-permissao/"],
+      ["Pachamama", "Astral Flowers", "Am C Em G", "Am C Em Am", 0, "Good practice for getting in and out of C.", CC + "astral-flowers/pachamama/"],
+      ["Cura do Beija-flor", "Tuim Nova Era", "Am G E", "Am G E Am", 0, "The E pulls you back to Am each time.", CC + "tuim-nova-era/cura-do-beija-flor/"],
+      ["Nas Asas do Beija-flor", "Tainá Santos", "A Dmaj7", "A Dmaj7", 0, "Two chords, very floaty. The page writes Dmaj7 as D7M. One other chord passes by briefly.", CC + "taina-santos/nas-asas-do-beija-flor/"],
+      ["Vuela con el Viento", "Ayla Schafer", "Em D C", "Em D C D", 0, "In Spanish. The same order almost all the way through.", "https://www.guitartabsexplorer.com/ayla-schafer/vuela-con-el-viento-chords"],
+      ["Cuatro Vientos", "Danit", "Am Em G", "Am Em G", 0, "In Spanish. One songbook uses a capo at fret 4.", "https://www.e-chords.com/cavaquinho/danit-treubig/cuatro-vientos"],
+      ["Agua de Estrellas", "Miguel Molina", "Em G D A", "Em G D A", 3, "In Spanish. After the A, you land back on Em.", "https://guitarsongs.club/song/22053"],
+      ["Shamuankuna Cayarí", "Shimshai", "D Am Em", "", 0, "Not in Portuguese. Three open chords. See the page for the order.", "https://tabs.ultimate-guitar.com/tab/3063027"],
+    ]],
+    ["With F (the easy version is fine)", [
+      ["Aê Jibóia", "Aya Rezos", "Am F G", "Am F G Am", 0, "One loop from start to finish.", CC + "aya-rezos/ae-jiboia/"],
+      ["Rezar do Colibri", "Fabricio da Terra", "Am F G Dm", "Am F G Am", 0, "The refrain goes G, F, Dm, Am. The page also has G4, which is Gsus4.", "https://www.e-chords.com/chords/fabricio-da-terra/rezar-do-colibri"],
+      ["Rezo Medicina", "Edu Pajé", "Am G E F C", "Am G E Am", 3, "F and C come in later parts.", CC + "edu-paje/rezo-medicina/"],
+      ["Canção de Pachamama", "George Lucena", "Dm F Am G C", "Dm F Am G", 5, "The verse repeats this one line.", "https://www.cifraclub.com/george-lucena/cancao-de-pachamama/"],
+    ]],
+    ["With barre chords", [
+      ["Carruagem", "Chandra Lacombe", "G Am Bm C A D", "G Am Bm C", 0, "One barre chord, Bm. It climbs step by step.", "https://www.guitartabsexplorer.com/chandra-lacombe/carruagem-chords"],
+      ["Estrela do Amor", "Chandra Lacombe", "Bm F#m G D", "Bm F#m G D", 0, "Two barre chords. F#m is the Em shape at fret 2.", "https://www.cifras.com.br/cavaquinho/chandra-lacombe/estrela-do-amor"],
+    ]],
+  ];
   const OPEN_MIDI = [40, 45, 50, 55, 59, 64], STR = ["thick E", "A", "D", "G", "B", "thin e"];
   const voicing = n => { const c = parseChordText(n); return chordVoicings(c.root, c.type)[0]; };
   const lowest = v => v.frets.findIndex(f => f !== null);
@@ -99,6 +126,7 @@
     $("md-go").textContent = "Play along"; $("md-status").textContent = "Stopped."; slots(-1); chords(-1);
   }
   window.medStop = stop;
+  window.medReal = () => REAL;
   window.medFams = () => FAMS;
   window.medCheck = () => G.map(x => ({ name: x.name, n: x.pat.length, chords: x.chords.map(c => { const v = voicing(c); return { c, calc: !!v.calc, bass: (OPEN_MIDI[lowest(v)] + v.frets[lowest(v)]) % 12, root: pcOf(parseChordText(c).root) }; }) }));
 
@@ -110,6 +138,7 @@
       <p class="md-sub">Orders to try</p><div class="md-orders">${f.orders.map((o, k) => `<button type="button" class="chip" data-order="${i}:${k}">${o.join(" → ")}</button>`).join("")}</div></div>`).join("");
   }
   fams();
+  $("md-real").innerHTML = REAL.map(([t, list], a) => `<h4 class="lib-group">${t}</h4><div class="md-reals">${list.map(([n, who, ch, order, capo, note, url], b) => `<div class="panel md-real"><h4>${n}</h4><p class="muted">${who}</p><p class="md-rc">${ch.split(" ").join(" · ")}${capo ? ` <small>capo at fret ${capo}</small>` : ""}</p><p>${note}</p><div class="md-orders">${order ? `<button type="button" class="btn small" data-real="${a}:${b}">Practise the chords</button>` : ""}<a href="${url}" target="_blank" rel="noopener">Chord page</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n + " " + who)}" target="_blank" rel="noopener">Find it on YouTube</a></div></div>`).join("")}</div>`).join("");
   function hearOne(n) {
     if (on || !audio()) return;
     out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
@@ -119,6 +148,10 @@
   $("medicine").addEventListener("click", e => {
     let b; if (b = e.target.closest("[data-md]")) { load(G[+b.dataset.md]); top(); }
     else if (b = e.target.closest("[data-ch]")) hearOne(b.dataset.ch);
+    else if (b = e.target.closest("[data-real]")) {
+      const [i, k] = b.dataset.real.split(":"), [n, who, , order, capo] = REAL[i][1][k], o = order.split(" "), base = g.base || g;
+      load({ ...base, base, name: n, chords: o, bars: o.length === 2 ? 2 : 1, how: `Main chords of ${n} by ${who}, with the strum from ${base.name}.${capo ? ` To play along with the recording, put a capo at fret ${capo}. The player sounds without it.` : ""}` }); top();
+    }
     else if (b = e.target.closest("[data-order]")) {
       const [i, k] = b.dataset.order.split(":"), o = FAMS[i].orders[k], base = g.base || g;
       load({ ...base, base, name: o.join(" → "), chords: o, bars: o.length === 2 ? 2 : 1, how: `Strum taken from ${base.name}. Pick a different groove first if you want another strum.` }); top();
