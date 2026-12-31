@@ -3,7 +3,7 @@
   <div class="wrap">
     <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
     <nav class="jump" aria-label="Sections">
-      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#barre">Barre chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
+      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#barre">Barre chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#medicine">Medicine music</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
     </nav>
     <div class="hand" role="group" aria-label="Which hand do you play with">
       <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
@@ -696,6 +696,74 @@ E|-------------|</pre>
       </div>
       <div class="used" id="used"></div>
     </div>
+  </section>
+
+  <section id="medicine" aria-labelledby="md-h">
+    <h2 id="md-h">Medicine music</h2>
+    <p class="lede">Warm, circling guitar grooves inspired by Brazilian medicine music (música medicina, or música de rezo). Few chords, lots of repetition, easy to sing over.</p>
+
+    <div class="panel md-play">
+      <div class="md-top"><h3 class="sub-h" id="md-name"></h3><span class="md-tag" id="md-tag"></span></div>
+      <p id="md-how"></p>
+      <div class="md-chords" id="md-chords"></div>
+      <div class="md-slots" id="md-slots"></div>
+      <div class="md-ctl">
+        <button class="btn" id="md-go" type="button">Play along</button>
+        <label for="md-bpm">Speed <input id="md-bpm" type="range" min="40" max="130" step="1"> <b id="md-bpm-t"></b></label>
+        <label class="check"><input type="checkbox" id="md-guitar" checked> Guitar</label>
+        <label class="check"><input type="checkbox" id="md-shaker" checked> Shaker</label>
+      </div>
+      <p class="muted" id="md-status" role="status"></p>
+    </div>
+
+    <details class="fold how"><summary><span class="sub-h">How to read the pattern</span></summary><ul class="g-list">
+      <li><b>B</b> is the bass note. Play only the lowest string of the chord with your thumb. The line under each chord tells you which string.</li>
+      <li><b>&darr;</b> is a strum down and <b>&uarr;</b> is a strum up. A small arrow means very quiet.</li>
+      <li><b>x</b> is a soft tap. Rest your strumming hand on the strings so they go "chk".</li>
+      <li>An empty box means no sound, but keep your hand moving.</li>
+      <li>You don't need a pick. Use your thumb for the bass and brush the rest with your fingers.</li>
+    </ul></details>
+
+    <h3 class="sub-h">Grooves</h3>
+    <p class="muted">These are practice grooves with made-up names, not existing songs. Tap one to load it above. Start with the easy ones.</p>
+    <div id="md-list"></div>
+
+    <h3 class="sub-h">Three short songs to sing</h3>
+    <p class="muted">Written for this site, so they are nobody else's songs. There is no set tune. Hold the first chord, hum until you find a note that fits, and move it a little as the chords change. Repeat each one as many times as you like.</p>
+    <div class="md-songs" id="md-songs"></div>
+
+    <div class="panel">
+      <h3 class="sub-h">How to get the feel</h3>
+      <ul class="g-list">
+        <li><b>Repeat longer than feels normal.</b> Stay on one loop for five minutes. The calm comes from the repetition.</li>
+        <li><b>Change the volume, not the chords.</b> Start almost silent, grow for a few rounds, then drop back down.</li>
+        <li><b>Let strings ring.</b> Keep a finger down if the next chord uses the same note.</li>
+        <li><b>Use a capo to suit your voice.</b> Same shapes, higher sound. Try frets 2 to 5.</li>
+        <li><b>Leave room.</b> A bar of just the bass note is a good place to breathe.</li>
+        <li><b>Make your own.</b> Pick two or three chords from one groove and the pattern from another.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Real songs and artists to look up</h3>
+      <p class="muted">These exist. The chords come from the pages linked, so check them against the recording.</p>
+      <ul class="g-list">
+        <li><b>Rezar do Colibri</b>, Fabricio da Terra. Chords: Am, F, G, Dm. <a href="https://www.e-chords.com/chords/fabricio-da-terra/rezar-do-colibri" rel="noopener">Chords</a></li>
+        <li><b>Rezo Para Amar</b>, com f&eacute;, CAFE. Chords: Em, Am, C, D. The easiest one here. <a href="https://www.cifras.com.br/cifra-viola/com-fe-cafe/rezo-para-amar" rel="noopener">Chords</a></li>
+        <li><b>Agua de Estrellas</b> (in Spanish). Chords: Dm, F, C, G, Am. <a href="https://es.scribd.com/doc/276098129/Icaros" rel="noopener">Songbook</a></li>
+        <li><b>Andr&eacute; de Marco</b>, a songwriter who describes his own music as m&uacute;sica de rezo or m&uacute;sica medicina. <a href="https://soundcloud.com/andredemarco" rel="noopener">SoundCloud</a></li>
+      </ul>
+    </div>
+
+    <details class="fold"><summary><span class="sub-h">Where this music comes from</span></summary>
+      <p>A lot of it is tied to real spiritual traditions, including the ayahuasca churches of the Brazilian Amazon. For the people in them, these are prayers, not background music. This page only borrows the feel of the guitar.</p>
+      <p>In the best known of those churches, Santo Daime, the hymns use three rhythms: the march (4/4), the waltz (3/4) and the mazurka (6/8). A rattle called the marac&aacute; keeps time. The Rattle March, Moon Waltz and Hammock grooves use those three time signatures, but they are simplified and not copies of the real ones.</p>
+      <ul class="pt-src">
+        <li><a href="https://neip.info/novo/wp-content/uploads/2017/07/Assis_Labate_Cavnar_Hinos_Daime_Exterior_Revista_USP_2017.pdf" rel="noopener">Assis, Labate and Cavnar: on Santo Daime hymns and their rhythms (in Portuguese)</a></li>
+        <li><a href="https://periodicos.ufac.br/index.php/mui/article/download/7598/4914/30387" rel="noopener">Interview with Santo Daime guitarist Clemilson Dantas (in Portuguese)</a></li>
+        <li><a href="https://www.udemy.com/course/medicine-song-masterclass-part-2/" rel="noopener">Medicine Song Masterclass: course outline with chords and strumming patterns</a></li>
+      </ul>
+    </details>
   </section>
 
   <section id="tuning" aria-labelledby="tuning-h">

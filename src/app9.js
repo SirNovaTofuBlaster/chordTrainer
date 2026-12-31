@@ -16,6 +16,7 @@ const TAB_INFO = [
   ["barre", "Barre chords", "One shape that gives you a different chord on every fret."],
   ["mine", "My chords", "Your own list, with a quiz mode. Your strumming patterns live here too."],
   ["songs", "Songs", "Easy old songs with the chords above the words."],
+  ["medicine", "Medicine music", "Calm, circling grooves to play along with and sing over."],
   ["practice", "Trainer", "A metronome that tells you when to change chord. Also one-minute changes and the spider."],
   ["strumming", "Strumming", "Every strumming pattern, easiest first."],
   ["exercises", "Exercises", "A 20-minute daily routine you can tick off."],

@@ -1,5 +1,5 @@
 // Offline support for the installed app. The version changes on every build, so a new build replaces the old cache.
-const CACHE = "chordtrainer-d8f24a8bd4";
+const CACHE = "chordtrainer-6dc3e95acd";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/logo.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

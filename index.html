@@ -742,6 +742,21 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .bc-ask{font:800 1.4rem var(--display)}#bc-res{min-height:1.5em;font-weight:700}
 @media(max-width:620px){.bc-show{grid-template-columns:minmax(0,1fr)}.bc-four button,.bc-four figure{width:calc(50% - 6px)}.bc-table th,.bc-table td{padding:8px 9px}.bc-drill{grid-template-columns:minmax(0,1fr)}}
 
+/* medicine music */
+.md-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}.md-top h3{margin:0}.md-tag{color:var(--muted);font-size:.9rem}
+.md-play{margin-bottom:14px}.md-play>p{max-width:66ch;margin:8px 0}
+.md-chords{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.md-chords figure{margin:0;width:140px;text-align:center;border:2px solid transparent;border-radius:12px;padding:6px}
+.md-chords figure.on{border-color:var(--accent);background:var(--accent-soft)}.md-chords b{font:800 1.2rem var(--display)}.md-chords svg.chord{width:100%}.md-chords small{display:block;color:var(--muted)}
+.md-slots{display:flex;gap:5px;margin:12px 0;max-width:480px}
+.md-slot{flex:1 1 0;min-width:0;height:62px;border:1px solid var(--line);border-radius:8px;display:grid;grid-template-rows:1fr auto;place-items:center;padding:4px 0;color:var(--ink)}
+.md-slot.main{border-color:var(--ink)}.md-slot span{font:800 1.4rem/1 var(--mono)}.md-slot small{font:500 .7rem var(--mono);color:var(--muted)}.md-slot .q{font-style:normal;font-size:.9rem;opacity:.6}
+.md-slot.bass span{color:var(--accent)}.md-slot.on{background:var(--accent);border-color:var(--accent)}.md-slot.on span,.md-slot.on small{color:var(--on-accent)}
+.md-ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.md-ctl label{display:inline-flex;gap:8px;align-items:center}.md-ctl input[type=range]{accent-color:var(--accent);width:150px}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.md-card{display:grid;gap:3px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;margin:0}.md-card b{font:800 1.05rem var(--display)}.md-card:hover,.md-card[aria-pressed=true]{border-color:var(--accent)}
+.md-songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:16px}.md-songs h4{font:800 1.15rem var(--display);margin:0}.md-songs p{margin:4px 0}.md-en{font-size:.88rem}.md-songs .panel{margin:0}
+@media(max-width:620px){.md-chords{gap:4px}.md-chords figure{width:calc(50% - 2px)}.md-slot{height:56px}.md-grid{grid-template-columns:1fr 1fr}.md-card{padding:10px}}
+
 body { margin: 0; }
 </style>
 </head>
@@ -751,7 +766,7 @@ body { margin: 0; }
   <div class="wrap">
     <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
     <nav class="jump" aria-label="Sections">
-      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#barre">Barre chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
+      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#barre">Barre chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#medicine">Medicine music</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
     </nav>
     <div class="hand" role="group" aria-label="Which hand do you play with">
       <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
@@ -1444,6 +1459,74 @@ E|-------------|</pre>
       </div>
       <div class="used" id="used"></div>
     </div>
+  </section>
+
+  <section id="medicine" aria-labelledby="md-h">
+    <h2 id="md-h">Medicine music</h2>
+    <p class="lede">Warm, circling guitar grooves inspired by Brazilian medicine music (música medicina, or música de rezo). Few chords, lots of repetition, easy to sing over.</p>
+
+    <div class="panel md-play">
+      <div class="md-top"><h3 class="sub-h" id="md-name"></h3><span class="md-tag" id="md-tag"></span></div>
+      <p id="md-how"></p>
+      <div class="md-chords" id="md-chords"></div>
+      <div class="md-slots" id="md-slots"></div>
+      <div class="md-ctl">
+        <button class="btn" id="md-go" type="button">Play along</button>
+        <label for="md-bpm">Speed <input id="md-bpm" type="range" min="40" max="130" step="1"> <b id="md-bpm-t"></b></label>
+        <label class="check"><input type="checkbox" id="md-guitar" checked> Guitar</label>
+        <label class="check"><input type="checkbox" id="md-shaker" checked> Shaker</label>
+      </div>
+      <p class="muted" id="md-status" role="status"></p>
+    </div>
+
+    <details class="fold how"><summary><span class="sub-h">How to read the pattern</span></summary><ul class="g-list">
+      <li><b>B</b> is the bass note. Play only the lowest string of the chord with your thumb. The line under each chord tells you which string.</li>
+      <li><b>&darr;</b> is a strum down and <b>&uarr;</b> is a strum up. A small arrow means very quiet.</li>
+      <li><b>x</b> is a soft tap. Rest your strumming hand on the strings so they go "chk".</li>
+      <li>An empty box means no sound, but keep your hand moving.</li>
+      <li>You don't need a pick. Use your thumb for the bass and brush the rest with your fingers.</li>
+    </ul></details>
+
+    <h3 class="sub-h">Grooves</h3>
+    <p class="muted">These are practice grooves with made-up names, not existing songs. Tap one to load it above. Start with the easy ones.</p>
+    <div id="md-list"></div>
+
+    <h3 class="sub-h">Three short songs to sing</h3>
+    <p class="muted">Written for this site, so they are nobody else's songs. There is no set tune. Hold the first chord, hum until you find a note that fits, and move it a little as the chords change. Repeat each one as many times as you like.</p>
+    <div class="md-songs" id="md-songs"></div>
+
+    <div class="panel">
+      <h3 class="sub-h">How to get the feel</h3>
+      <ul class="g-list">
+        <li><b>Repeat longer than feels normal.</b> Stay on one loop for five minutes. The calm comes from the repetition.</li>
+        <li><b>Change the volume, not the chords.</b> Start almost silent, grow for a few rounds, then drop back down.</li>
+        <li><b>Let strings ring.</b> Keep a finger down if the next chord uses the same note.</li>
+        <li><b>Use a capo to suit your voice.</b> Same shapes, higher sound. Try frets 2 to 5.</li>
+        <li><b>Leave room.</b> A bar of just the bass note is a good place to breathe.</li>
+        <li><b>Make your own.</b> Pick two or three chords from one groove and the pattern from another.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Real songs and artists to look up</h3>
+      <p class="muted">These exist. The chords come from the pages linked, so check them against the recording.</p>
+      <ul class="g-list">
+        <li><b>Rezar do Colibri</b>, Fabricio da Terra. Chords: Am, F, G, Dm. <a href="https://www.e-chords.com/chords/fabricio-da-terra/rezar-do-colibri" rel="noopener">Chords</a></li>
+        <li><b>Rezo Para Amar</b>, com f&eacute;, CAFE. Chords: Em, Am, C, D. The easiest one here. <a href="https://www.cifras.com.br/cifra-viola/com-fe-cafe/rezo-para-amar" rel="noopener">Chords</a></li>
+        <li><b>Agua de Estrellas</b> (in Spanish). Chords: Dm, F, C, G, Am. <a href="https://es.scribd.com/doc/276098129/Icaros" rel="noopener">Songbook</a></li>
+        <li><b>Andr&eacute; de Marco</b>, a songwriter who describes his own music as m&uacute;sica de rezo or m&uacute;sica medicina. <a href="https://soundcloud.com/andredemarco" rel="noopener">SoundCloud</a></li>
+      </ul>
+    </div>
+
+    <details class="fold"><summary><span class="sub-h">Where this music comes from</span></summary>
+      <p>A lot of it is tied to real spiritual traditions, including the ayahuasca churches of the Brazilian Amazon. For the people in them, these are prayers, not background music. This page only borrows the feel of the guitar.</p>
+      <p>In the best known of those churches, Santo Daime, the hymns use three rhythms: the march (4/4), the waltz (3/4) and the mazurka (6/8). A rattle called the marac&aacute; keeps time. The Rattle March, Moon Waltz and Hammock grooves use those three time signatures, but they are simplified and not copies of the real ones.</p>
+      <ul class="pt-src">
+        <li><a href="https://neip.info/novo/wp-content/uploads/2017/07/Assis_Labate_Cavnar_Hinos_Daime_Exterior_Revista_USP_2017.pdf" rel="noopener">Assis, Labate and Cavnar: on Santo Daime hymns and their rhythms (in Portuguese)</a></li>
+        <li><a href="https://periodicos.ufac.br/index.php/mui/article/download/7598/4914/30387" rel="noopener">Interview with Santo Daime guitarist Clemilson Dantas (in Portuguese)</a></li>
+        <li><a href="https://www.udemy.com/course/medicine-song-masterclass-part-2/" rel="noopener">Medicine Song Masterclass: course outline with chords and strumming patterns</a></li>
+      </ul>
+    </details>
   </section>
 
   <section id="tuning" aria-labelledby="tuning-h">
@@ -2824,7 +2907,7 @@ function goTab(id, scroll = true) {
     if (on) { a.setAttribute("aria-current", "page"); a.scrollIntoView({ block: "nearest", inline: "center" }); } else a.removeAttribute("aria-current");
   });
   // Nothing should keep clicking or playing once you leave its tab. (ctReady is set when the whole page has loaded.)
-  if (window.ctReady) { if (id !== "practice") { stopSpider(); stopTrainer(); } if (id !== "mine") stopStrumPlay(); if (id !== "pentatonics") ppStop(); if (id !== "video") vidPause(); }
+  if (window.ctReady) { if (id !== "practice") { stopSpider(); stopTrainer(); } if (id !== "mine") stopStrumPlay(); if (id !== "pentatonics") ppStop(); if (id !== "video") vidPause(); if (id !== "medicine" && window.medStop) medStop(); }
   try { localStorage.setItem("ct-tab", id); } catch (e) {}
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
   if (scroll) window.scrollTo(0, 0);
@@ -3372,6 +3455,7 @@ const TAB_INFO = [
   ["barre", "Barre chords", "One shape that gives you a different chord on every fret."],
   ["mine", "My chords", "Your own list, with a quiz mode. Your strumming patterns live here too."],
   ["songs", "Songs", "Easy old songs with the chords above the words."],
+  ["medicine", "Medicine music", "Calm, circling grooves to play along with and sing over."],
   ["practice", "Trainer", "A metronome that tells you when to change chord. Also one-minute changes and the spider."],
   ["strumming", "Strumming", "Every strumming pattern, easiest first."],
   ["exercises", "Exercises", "A 20-minute daily routine you can tick off."],
@@ -3637,6 +3721,116 @@ build();setMode(mode);
   new MutationObserver(() => { if (!$("barre").hidden) render(true); }).observe($("barre"), { attributes: true, attributeFilter: ["hidden"] });
   render(true); renderDrills(); newQ();
   window.barreCheck = () => Object.keys(FAM).flatMap(f => KINDS.flatMap(([k]) => [...Array(12).keys()].map(i => ({ f, k, n: i + 1, name: nameAt(i + 1, k, f), root: rootAt(f, i + 1), v: shapeAt(i + 1, k, f) }))));
+})();
+
+// ---- Medicine music ----
+(() => {
+  // Pattern letters: B bass note, D/U strum, d/u quiet strum, x soft tap, - nothing. One letter per half beat (or per beat of six in 6/8).
+  const G = [
+    ["Easy", "The Mystic", "Am D", "B-DU-UDU", 95, 2, "Let the bass note ring on beat 1, skip the strum on beat 3 and catch the upbeat after it. This is the folk strum you know, with a bass note at the start. The D gives it a bright lift."],
+    ["Easy", "The Floating Trance", "Am Fmaj7", "B-D--UDU", 75, 2, "Leave beat 3 empty and don't rush to fill it. The thinnest string is open in both chords, so let it ring like a drone."],
+    ["Easy", "The Rattle March", "Em D", "B-D-B-D-", 88, 2, "Bass, strum, bass, strum. As steady as walking. Nothing else to think about, so it is a good one to sing over."],
+    ["Easy", "Open Sky", "Em Asus2", "B-D--UD-", 72, 2, "Two chords that share open strings. Change slowly and let everything ring into the next bar."],
+    ["Easy", "Morning Thanks", "G D Em C", "B-DU-UDU", 100, 1, "The happy one. Same strum as The Mystic, with a chord change every bar."],
+    ["Next step", "The Earthy Folk Walk", "Dm C G Dm", "B-DUB-DU", 90, 1, "A ceremonial march. Hit beats 1 and 3 firmly with your thumb on the lowest string of the chord."],
+    ["Next step", "The Gentle Sunrise", "C Em Fmaj7 G", "B-Dx-UDU", 88, 1, "Right after the strum on beat 2, rest your hand on the strings for a soft campfire tap."],
+    ["Next step", "River Stones", "Am G Fmaj7 G", "B-DU-UD-", 84, 1, "It steps down and climbs back. Leave the last half beat empty so you have time to change."],
+    ["Next step", "Water Blessing", "Dm C Dm Am", "B-DU-UD-", 78, 1, "Dark and calm. Dm keeps coming back like a refrain."],
+    ["Next step", "Moon Waltz", "Am Dm E Am", "B-D-DU", 96, 1, "In three: bass, strum, strum-up. Count 1 2 3 and sway."],
+    ["Next step", "Hammock", "Em G D Em", "BddBdd", 50, 1, "In six: a bass note on 1 and 4 with two quiet strums after each. It should rock like a hammock."],
+    ["Harder", "The Soaring Prayer", "Am F C G", "BuDuDuDu", 110, 1, "Your hand never stops. Keep the upstrokes almost silent and lean into beats 1, 2 and 4. Use the easy F."],
+    ["Harder", "The Deep Calling", "Em Am B7 Em", "B--UD-DU", 70, 1, "Heavy and slow. Let the bass note hang for a beat and a half before you brush the chord."],
+    ["Harder", "Fire Circle", "Am Em", "B-xU-UxU", 104, 2, "Tap on beats 2 and 4 where a drum would go. Most of the chord comes from the upstrokes."],
+  ].map(([lvl, name, ch, pat, bpm, bars, how]) => ({ lvl, name, chords: ch.split(" "), pat: [...pat], bpm, bars, how, six: name === "Hammock" }));
+  const SONGS = [
+    ["Água que corre", "The Mystic", ["[Am]Água que corre, [D]lava o meu chão", "[Am]Água que corre, [D]leva a aflição", "[Am]Rio abaixo [D]vou devagar", "[Am]Tudo o que é meu [D]sabe voltar"], "Running water, wash my floor. Running water, carry my worry away. Down the river I go slowly. All that is mine knows the way back."],
+    ["Bom dia, sol", "The Gentle Sunrise", ["[C]Bom dia, sol, [Em]entra em mim", "[Fmaj7]Abre a janela [G]do meu jardim", "[C]Bom dia, terra, [Em]pés no chão", "[Fmaj7]Planto a semente [G]com a minha mão"], "Good morning, sun, come into me. Open the window of my garden. Good morning, earth, feet on the ground. I plant the seed with my own hand."],
+    ["Lua mansa", "Moon Waltz", ["[Am]Lua mansa, [Dm]lua cheia", "[E]Vem dançar na [Am]minha aldeia", "[Am]Quem tem medo [Dm]dá a mão", "[E]Canta baixo, [Am]coração"], "Gentle moon, full moon, come and dance in my village. Whoever is afraid, take a hand. Sing softly, my heart."],
+  ];
+  const OPEN_MIDI = [40, 45, 50, 55, 59, 64], STR = ["thick E", "A", "D", "G", "B", "thin e"];
+  const voicing = n => { const c = parseChordText(n); return chordVoicings(c.root, c.type)[0]; };
+  const lowest = v => v.frets.findIndex(f => f !== null);
+  let g = G[0], bpm = g.bpm, on = false, timer = null, ctx = null, out = null, step = 0, nextT = 0, marks = [];
+  const store = {};
+
+  function slots(active) {
+    $("md-slots").innerHTML = g.pat.map((c, i) => {
+      const lab = g.six ? i + 1 : i % 2 ? "&amp;" : i / 2 + 1, main = g.six ? i % 3 === 0 : i % 2 === 0;
+      const sym = { B: "B", D: "↓", U: "↑", d: '<i class="q">↓</i>', u: '<i class="q">↑</i>', x: "x", "-": "" }[c];
+      return `<div class="md-slot${main ? " main" : ""}${i === active ? " on" : ""}${c === "B" ? " bass" : ""}"><span>${sym}</span><small>${lab}</small></div>`;
+    }).join("");
+  }
+  function chords(active) { [...$("md-chords").children].forEach((c, i) => { c.classList.toggle("on", i === active); }); }
+  function load(x) {
+    stop(); g = x; bpm = g.bpm;
+    $("md-name").textContent = g.name; $("md-tag").textContent = g.six ? "6/8 · count to six" : g.pat.length === 6 ? "3/4 · count to three" : "4/4 · count to four";
+    $("md-how").textContent = g.how; $("md-bpm").value = bpm; $("md-bpm-t").textContent = bpm;
+    $("md-chords").innerHTML = g.chords.map(n => { const v = voicing(n); return `<figure><b>${n}</b>${chordSVG(v, { label: n })}<small>Bass: ${STR[lowest(v)]} string</small></figure>`; }).join("");
+    $("md-status").textContent = `${g.bars === 2 ? "Two bars" : "One bar"} on each chord, then start again. Suggested speed ${g.bpm}.`;
+    document.querySelectorAll("[data-md]").forEach(b => b.setAttribute("aria-pressed", G[+b.dataset.md] === g));
+    slots(-1);
+  }
+  // A plucked string: a burst of noise in a loop that slowly softens (Karplus-Strong).
+  function pluck(midi) {
+    if (store[midi]) return store[midi];
+    const sr = ctx.sampleRate, f = 440 * 2 ** ((midi - 69) / 12), n = Math.round(sr / f - .5), len = Math.floor(sr * 2.2), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
+    let prev = 0; for (let i = 0; i < n; i++) { prev = prev * .55 + (Math.random() * 2 - 1) * .45; d[i] = prev; }
+    for (let i = n; i < len; i++) d[i] = (d[i - n] + d[Math.max(0, i - n - 1)]) * .4982;
+    let m = 0; for (let i = 0; i < len; i++) m = Math.max(m, Math.abs(d[i])); for (let i = 0; i < len; i++) d[i] /= m;
+    b.rate = f * (n + .5) / sr;   // tiny speed change so the pitch is exact
+    return store[midi] = b;
+  }
+  function note(midi, t, vol) { const s = ctx.createBufferSource(), a = ctx.createGain(); s.buffer = pluck(midi); s.playbackRate.value = s.buffer.rate; a.gain.value = vol; s.connect(a).connect(out); s.start(t); }
+  function noise(t, len, vol, freq) {
+    if (!store.n) { const b = store.n = ctx.createBuffer(1, ctx.sampleRate * .2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), a = ctx.createGain(); s.buffer = store.n; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = .8;
+    a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.0005, t + len); s.connect(f).connect(a).connect(out); s.start(t); s.stop(t + len + .02);
+  }
+  function sound(c, v, t, i) {
+    const all = v.frets.map((f, s) => f === null ? -1 : OPEN_MIDI[s] + f).filter(m => m > 0);
+    if ($("md-guitar").checked) {
+      if (c === "B") note(all[0], t, .5);
+      else if (c === "D" || c === "d") all.slice(all.length > 4 ? 1 : 0).forEach((m, k) => note(m, t + k * .013, c === "D" ? .2 : .1));
+      else if (c === "U" || c === "u") all.slice(-3).reverse().forEach((m, k) => note(m, t + k * .011, c === "U" ? .17 : .06));
+      else if (c === "x") noise(t, .06, .35, 900);
+    }
+    if ($("md-shaker").checked) { const main = g.six ? i % 3 === 0 : i % 2 === 0; noise(t, main ? .07 : .045, main ? .11 : .05, 6500); }
+  }
+  const stepLen = () => 60 / bpm / (g.six ? 3 : 2);
+  function run() {
+    if (ctx.currentTime > nextT + .3) nextT = ctx.currentTime + .05;   // came back from a sleeping page
+    while (nextT < ctx.currentTime + .15) {
+      const n = g.pat.length, i = step % n, bar = Math.floor(step / n), ci = Math.floor(bar / g.bars) % g.chords.length;
+      sound(g.pat[i], voicing(g.chords[ci]), nextT, i);
+      marks.push(setTimeout(() => { if (!on) return; slots(i); chords(ci); if (i === 0) $("md-status").textContent = `Now: ${g.chords[ci]}. Next: ${g.chords[(Math.floor((bar + 1) / g.bars)) % g.chords.length]}.`; }, Math.max(0, (nextT - ctx.currentTime) * 1000)));
+      if (marks.length > 60) marks.splice(0, 30);
+      step++; nextT += stepLen();
+    }
+  }
+  function start() {
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { $("md-status").textContent = "This browser can't play sound here."; return; }
+    out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
+    on = true; step = 0; nextT = ctx.currentTime + .12; $("md-go").textContent = "Stop"; run(); timer = setInterval(run, 40);
+  }
+  function stop() {
+    if (!on) return; on = false; clearInterval(timer); marks.forEach(clearTimeout); marks = [];
+    try { out.gain.setTargetAtTime(0, ctx.currentTime, .05); const o = out; setTimeout(() => o.disconnect(), 500); } catch (e) {}
+    $("md-go").textContent = "Play along"; $("md-status").textContent = "Stopped."; slots(-1); chords(-1);
+  }
+  window.medStop = stop;
+  window.medCheck = () => G.map(x => ({ name: x.name, n: x.pat.length, chords: x.chords.map(c => { const v = voicing(c); return { c, calc: !!v.calc, bass: (OPEN_MIDI[lowest(v)] + v.frets[lowest(v)]) % 12, root: pcOf(parseChordText(c).root) }; }) }));
+
+  $("md-list").innerHTML = ["Easy", "Next step", "Harder"].map(l => `<h4 class="lib-group">${l}</h4><div class="md-grid">${G.map((x, i) => x.lvl === l ? `<button type="button" class="panel md-card" data-md="${i}"><b>${x.name}</b><span>${x.chords.join(" · ")}</span><small class="muted">${x.six ? "6/8" : x.pat.length === 6 ? "3/4" : "4/4"}, around ${x.bpm}</small></button>` : "").join("")}</div>`).join("");
+  $("md-songs").innerHTML = SONGS.map(([t, gr, lines, en]) => `<div class="panel"><h4>${t}</h4><p class="muted">Play it with ${gr}.</p><div class="lyrics">${lines.map(l => `<div class="line">${l.replace(/\[([^\]]+)\]/g, '<span class="ch"><b>$1</b></span>')}</div>`).join("")}</div><p class="muted md-en">${en}</p><button type="button" class="btn small" data-song="${gr}">Load this groove</button></div>`).join("");
+  const top = () => $("md-name").scrollIntoView({ block: "center", behavior: "smooth" });
+  $("medicine").addEventListener("click", e => {
+    let b; if (b = e.target.closest("[data-md]")) { load(G[+b.dataset.md]); top(); }
+    else if (b = e.target.closest("[data-song]")) { load(G.find(x => x.name === b.dataset.song)); top(); }
+  });
+  $("md-go").addEventListener("click", () => on ? stop() : start());
+  $("md-bpm").addEventListener("input", e => { bpm = +e.target.value; $("md-bpm-t").textContent = bpm; });
+  document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", () => load(g)));
+  load(G[0]);
 })();
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -3,7 +3,7 @@ import pathlib, hashlib
 root = pathlib.Path(__file__).parent
 s = root / "src"
 css = "html { color-scheme: light; }\n" + (s / "styles.css").read_text() + "\nbody { margin: 0; }\n"
-js = "\n".join((s / f).read_text().replace("if (typeof module", "if (false && typeof module") for f in ["shapes.js", "theory.js", "app1.js", "app2.js", "app3.js", "app4.js", "app5.js", "app6.js", "app7.js", "app8.js", "app9.js", "app10.js", "app11.js"])
+js = "\n".join((s / f).read_text().replace("if (typeof module", "if (false && typeof module") for f in ["shapes.js", "theory.js", "app1.js", "app2.js", "app3.js", "app4.js", "app5.js", "app6.js", "app7.js", "app8.js", "app9.js", "app10.js", "app11.js", "app12.js"])
 page = f'''<!doctype html>
 <html lang="en">
 <head>
