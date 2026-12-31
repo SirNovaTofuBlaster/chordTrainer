@@ -63,7 +63,7 @@ function strumTick() {
   if (sbCtx && sbIdx % 2 === 0) {
     const o = sbCtx.createOscillator(), g = sbCtx.createGain(), t = sbCtx.currentTime;
     o.frequency.value = sbIdx % 8 === 0 ? 1500 : 1000; g.gain.setValueAtTime(sbIdx % 8 === 0 ? 0.3 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-    o.connect(g).connect(sbCtx.destination); o.start(t); o.stop(t + 0.06);
+    o.connect(g).connect(volOut(sbCtx)); o.start(t); o.stop(t + 0.06);
   }
   sbIdx = (sbIdx + 1) % sbEdit.s.length;
   sbTimer = setTimeout(strumTick, 60000 / +$("sb-bpm").value / 2);

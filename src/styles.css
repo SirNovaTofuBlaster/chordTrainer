@@ -741,3 +741,6 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .md-reals{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-bottom:6px}.md-real{margin:0;display:flex;flex-direction:column;gap:4px}.md-real h4{font:800 1.1rem var(--display);margin:0}.md-real p{margin:0}
 .md-rc{font:700 1rem var(--mono);color:var(--accent)}.md-rc small{color:var(--muted);font-weight:500}.md-real .md-orders{margin-top:auto;padding-top:8px;align-items:center;gap:8px 14px;font-size:.92rem}.md-real a{color:var(--accent)}
 .md-real .md-orders .btn{margin-left:0}
+.vol,.controls .vol{display:inline-flex;align-items:center;gap:8px;font-size:.95rem;font-weight:400;white-space:nowrap}.vol input[type=range],.controls .vol input[type=range]{width:110px;accent-color:var(--accent);flex:0 1 auto}.vol b{min-width:3.2em;font-variant-numeric:tabular-nums}
+.sb-play{flex-wrap:wrap;min-width:0;max-width:100%}#bc-hear{margin-right:14px}#sb-play{margin-right:6px}
+#tuning label.vol{display:flex;flex-direction:row;font-size:.95rem;margin:12px 0}

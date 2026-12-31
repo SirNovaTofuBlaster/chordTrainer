@@ -762,6 +762,9 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .md-reals{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-bottom:6px}.md-real{margin:0;display:flex;flex-direction:column;gap:4px}.md-real h4{font:800 1.1rem var(--display);margin:0}.md-real p{margin:0}
 .md-rc{font:700 1rem var(--mono);color:var(--accent)}.md-rc small{color:var(--muted);font-weight:500}.md-real .md-orders{margin-top:auto;padding-top:8px;align-items:center;gap:8px 14px;font-size:.92rem}.md-real a{color:var(--accent)}
 .md-real .md-orders .btn{margin-left:0}
+.vol,.controls .vol{display:inline-flex;align-items:center;gap:8px;font-size:.95rem;font-weight:400;white-space:nowrap}.vol input[type=range],.controls .vol input[type=range]{width:110px;accent-color:var(--accent);flex:0 1 auto}.vol b{min-width:3.2em;font-variant-numeric:tabular-nums}
+.sb-play{flex-wrap:wrap;min-width:0;max-width:100%}#bc-hear{margin-right:14px}#sb-play{margin-right:6px}
+#tuning label.vol{display:flex;flex-direction:row;font-size:.95rem;margin:12px 0}
 
 body { margin: 0; }
 </style>
@@ -2104,6 +2107,22 @@ if (false && typeof module !== "undefined") module.exports = { fingerFrets, best
 let hand = "left";
 try { hand = localStorage.getItem("ct-hand") || "left"; } catch (e) {}
 const $ = id => document.getElementById(id);
+// ---- Volume: one level for every sound on the site. 100 is the loudest. ----
+let vol = 100;
+try { const v = localStorage.getItem("ct-vol"); if (v !== null && +v >= 0 && +v <= 100) vol = +v; } catch (e) {}
+const volOuts = [], volGain = () => (vol / 100) ** 2; // squared, so half way sounds about half as loud
+function volOut(ctx) {
+  let o = volOuts.find(x => x.ctx === ctx);
+  if (!o) { o = { ctx, g: ctx.createGain() }; o.g.gain.value = volGain(); o.g.connect(ctx.destination); volOuts.push(o); }
+  return o.g;
+}
+function setVol(v) {
+  vol = Math.min(100, Math.max(0, +v || 0));
+  try { localStorage.setItem("ct-vol", vol); } catch (e) {}
+  volOuts.forEach(o => o.g.gain.setTargetAtTime(volGain(), o.ctx.currentTime, .015));
+  document.querySelectorAll(".vol").forEach(l => { l.querySelector("input").value = vol; l.querySelector("b").textContent = vol ? vol + "%" : "Off"; });
+  if (window.vidVolume) vidVolume();
+}
 const PCNAME = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 const PCBOTH = PCNAME.map(n => n.length === 1 ? n : { "C#": "C#/Db", Eb: "D#/Eb", "F#": "F#/Gb", Ab: "G#/Ab", Bb: "A#/Bb" }[n]);
 const bothNames = r => PCBOTH[pcOf(r)].replace("/", " / ");
@@ -2396,7 +2415,7 @@ function click(strong) {
   const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
   o.frequency.value = strong ? 1500 : 1000;
   g.gain.setValueAtTime(strong ? 0.35 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.06);
+  o.connect(g).connect(volOut(audio)); o.start(t); o.stop(t + 0.06);
 }
 let nextAt = 0;
 function tick() {
@@ -2594,7 +2613,7 @@ function renderTuning() {
     const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
     o.type = "triangle"; o.frequency.value = f[+b.dataset.i];
     g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.4, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
-    o.connect(g).connect(audio.destination); o.start(now); o.stop(now + 2.7);
+    o.connect(g).connect(volOut(audio)); o.start(now); o.stop(now + 2.7);
     document.querySelectorAll(".tbtn").forEach(x => x.classList.remove("ring")); b.classList.add("ring");
     clearTimeout(ringTimer); ringTimer = setTimeout(() => b.classList.remove("ring"), 2600);
   }));
@@ -2732,7 +2751,7 @@ function exBeep() {
   [0, 0.25, 0.5].forEach(o => {
     const os = exCtx.createOscillator(), g = exCtx.createGain();
     os.frequency.value = 880; g.gain.setValueAtTime(0.25, t + o); g.gain.exponentialRampToValueAtTime(0.001, t + o + 0.2);
-    os.connect(g).connect(exCtx.destination); os.start(t + o); os.stop(t + o + 0.22);
+    os.connect(g).connect(volOut(exCtx)); os.start(t + o); os.stop(t + o + 0.22);
   });
 }
 function tickTimer() {
@@ -2845,7 +2864,7 @@ function strumTick() {
   if (sbCtx && sbIdx % 2 === 0) {
     const o = sbCtx.createOscillator(), g = sbCtx.createGain(), t = sbCtx.currentTime;
     o.frequency.value = sbIdx % 8 === 0 ? 1500 : 1000; g.gain.setValueAtTime(sbIdx % 8 === 0 ? 0.3 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-    o.connect(g).connect(sbCtx.destination); o.start(t); o.stop(t + 0.06);
+    o.connect(g).connect(volOut(sbCtx)); o.start(t); o.stop(t + 0.06);
   }
   sbIdx = (sbIdx + 1) % sbEdit.s.length;
   sbTimer = setTimeout(strumTick, 60000 / +$("sb-bpm").value / 2);
@@ -3059,7 +3078,7 @@ function spiderTick() {
   if (spCtx) {
     const o = spCtx.createOscillator(), g = spCtx.createGain(), t = spCtx.currentTime, first = spIdx % 4 === 0;
     o.frequency.value = first ? 1500 : 1000; g.gain.setValueAtTime(first ? 0.3 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-    o.connect(g).connect(spCtx.destination); o.start(t); o.stop(t + 0.06);
+    o.connect(g).connect(volOut(spCtx)); o.start(t); o.stop(t + 0.06);
   }
   spIdx = (spIdx + 1) % spSeq.length;
   spTimer = setTimeout(spiderTick, 60000 / +$("sp-bpm").value);
@@ -3155,7 +3174,7 @@ function ppClick() {
   try {
     ppCtx = ppCtx || new (window.AudioContext || window.webkitAudioContext)(); ppCtx.resume();
     const o = ppCtx.createOscillator(), g = ppCtx.createGain(); o.frequency.value = 900; g.gain.value = 0.08;
-    o.connect(g); g.connect(ppCtx.destination); o.start(); o.stop(ppCtx.currentTime + 0.04);
+    o.connect(g); g.connect(volOut(ppCtx)); o.start(); o.stop(ppCtx.currentTime + 0.04);
   } catch (e) { ppCtx = null; }
 }
 function ppAdvance() {
@@ -3219,6 +3238,7 @@ const vidApi = {
   seek: s => { if (!vid) return; s = Math.max(0, Math.min(s, vidApi.dur() || s)); vid.kind === "yt" ? vid.p.seekTo(s, true) : (vid.el.currentTime = s); },
   rate: r => { if (!vid) return; vid.kind === "yt" ? vid.p.setPlaybackRate(r) : (vid.el.playbackRate = r); },
 };
+window.vidVolume = () => { try { if (!vid) return; vid.kind === "yt" ? vid.p && vid.p.setVolume && vid.p.setVolume(vol) : (vid.el.volume = volGain()); } catch (e) {} };
 function vidPause() { try { if (vid && vidApi.playing()) vidApi.pause(); } catch (e) {} }
 function vidTick() {
   if (!vid) return;
@@ -3241,7 +3261,7 @@ async function loadVideo(text) {
     const el = document.createElement("video"); el.src = r.url; el.playsInline = true; el.preload = "metadata"; el.setAttribute("playsinline", "");
     el.addEventListener("error", () => vidMsg("This file couldn't be loaded. The site that hosts it may block other websites from playing it."));
     el.addEventListener("loadedmetadata", () => vidMsg("Ready. Press Play."));
-    $("vid-media").appendChild(el); vid = { kind: "file", el }; vidMsg("Loading..."); applyMirror(); vidTick(); return;
+    $("vid-media").appendChild(el); vid = { kind: "file", el }; vidVolume(); vidMsg("Loading..."); applyMirror(); vidTick(); return;
   }
   vidMsg("Loading from YouTube...");
   try { await loadYT(); } catch (e) { vidMsg("Couldn't reach YouTube. Check your connection or any ad blocker, then try again."); $("vid-stage").hidden = true; return; }
@@ -3251,7 +3271,7 @@ async function loadVideo(text) {
     videoId: r.id, host: "https://www.youtube-nocookie.com",
     playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, start: r.start || 0, origin: location.origin },
     events: {
-      onReady: () => { vidMsg("Ready. Press Play."); applyMirror(); },
+      onReady: () => { vidMsg("Ready. Press Play."); applyMirror(); vidVolume(); },
       onError: e => vidMsg([101, 150].includes(e.data) ? "The owner of this video doesn't allow it to be played on other websites. Try another video." : e.data === 100 ? "This video was not found or is private." : "YouTube couldn't play this video. Try another one."),
     },
   });
@@ -3273,6 +3293,14 @@ try {
   const m = localStorage.getItem("ct-vmirror"); $("vid-mirror").checked = m === null ? hand === "left" : m === "1";
   const u = localStorage.getItem("ct-vurl"); if (u) $("vid-url").value = u;
 } catch (e) {}
+
+// ---- Volume sliders: the same one next to each thing that makes a sound ----
+[["go", "beforebegin"], ["sp-go", "beforebegin"], ["sb-play", "afterend"], ["pp-reset", "afterend"], ["bc-hear", "afterend"], ["md-bpm", "label"], ["cs-all", "afterend"], ["ex-reset", "afterend"], ["tune-strings", "beforebegin"], ["vid-rate", "label"]].forEach(([id, where]) => {
+  const at = where === "label" ? $(id).closest("label") : $(id);
+  at.insertAdjacentHTML(where === "label" ? "afterend" : where, `<label class="vol">Volume <input type="range" min="0" max="100" step="5" aria-label="Volume"> <b></b></label>`);
+});
+document.addEventListener("input", e => { if (e.target.closest(".vol")) setVol(e.target.value); });
+setVol(vol);
 
 // ---- Music slide rule ----
 const SR_FRAMES = {
@@ -3513,7 +3541,7 @@ function playTone(midi, at = 0, len = 1) {
     const o = toneCtx.createOscillator(), g = toneCtx.createGain(), t = toneCtx.currentTime + at;
     o.type = "triangle"; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-    o.connect(g).connect(toneCtx.destination); o.start(t); o.stop(t + len + .05);
+    o.connect(g).connect(volOut(toneCtx)); o.start(t); o.stop(t + len + .05);
   } catch (e) { toneCtx = null; }
 }
 (() => {
@@ -3842,7 +3870,7 @@ build();setMode(mode);
   }
   function start() {
     if (!audio()) return;
-    out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = .9; out.connect(volOut(ctx));
     on = true; step = 0; nextT = ctx.currentTime + .12; $("md-go").textContent = "Stop"; run(); timer = setInterval(run, 40);
   }
   function stop() {
@@ -3866,7 +3894,7 @@ build();setMode(mode);
   $("md-real").innerHTML = REAL.map(([t, list], a) => `<h4 class="lib-group">${t}</h4><div class="md-reals">${list.map(([n, who, ch, order, capo, note, url], b) => `<div class="panel md-real"><h4>${n}</h4><p class="muted">${who}</p><p class="md-rc">${ch.split(" ").join(" · ")}${capo ? ` <small>capo at fret ${capo}</small>` : ""}</p><p>${note}</p><div class="md-orders">${order ? `<button type="button" class="btn small" data-real="${a}:${b}">Practise the chords</button>` : ""}<a href="${url}" target="_blank" rel="noopener">Chord page</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n + " " + who)}" target="_blank" rel="noopener">Find it on YouTube</a></div></div>`).join("")}</div>`).join("");
   function hearOne(n) {
     if (on || !audio()) return;
-    out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = .9; out.connect(volOut(ctx));
     const v = voicing(n); v.frets.map((f, s) => f === null ? -1 : OPEN_MIDI[s] + f).filter(m => m > 0).forEach((m, k) => note(m, ctx.currentTime + .03 + k * .05, .24));
   }
   const top = () => $("md-name").scrollIntoView({ block: "center", behavior: "smooth" });

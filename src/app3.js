@@ -95,7 +95,7 @@ function exBeep() {
   [0, 0.25, 0.5].forEach(o => {
     const os = exCtx.createOscillator(), g = exCtx.createGain();
     os.frequency.value = 880; g.gain.setValueAtTime(0.25, t + o); g.gain.exponentialRampToValueAtTime(0.001, t + o + 0.2);
-    os.connect(g).connect(exCtx.destination); os.start(t + o); os.stop(t + o + 0.22);
+    os.connect(g).connect(volOut(exCtx)); os.start(t + o); os.stop(t + o + 0.22);
   });
 }
 function tickTimer() {

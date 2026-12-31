@@ -162,7 +162,7 @@ function spiderTick() {
   if (spCtx) {
     const o = spCtx.createOscillator(), g = spCtx.createGain(), t = spCtx.currentTime, first = spIdx % 4 === 0;
     o.frequency.value = first ? 1500 : 1000; g.gain.setValueAtTime(first ? 0.3 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-    o.connect(g).connect(spCtx.destination); o.start(t); o.stop(t + 0.06);
+    o.connect(g).connect(volOut(spCtx)); o.start(t); o.stop(t + 0.06);
   }
   spIdx = (spIdx + 1) % spSeq.length;
   spTimer = setTimeout(spiderTick, 60000 / +$("sp-bpm").value);

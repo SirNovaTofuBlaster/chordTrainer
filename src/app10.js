@@ -7,7 +7,7 @@ function playTone(midi, at = 0, len = 1) {
     const o = toneCtx.createOscillator(), g = toneCtx.createGain(), t = toneCtx.currentTime + at;
     o.type = "triangle"; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-    o.connect(g).connect(toneCtx.destination); o.start(t); o.stop(t + len + .05);
+    o.connect(g).connect(volOut(toneCtx)); o.start(t); o.stop(t + len + .05);
   } catch (e) { toneCtx = null; }
 }
 (() => {

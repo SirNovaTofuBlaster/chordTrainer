@@ -74,7 +74,7 @@ function ppClick() {
   try {
     ppCtx = ppCtx || new (window.AudioContext || window.webkitAudioContext)(); ppCtx.resume();
     const o = ppCtx.createOscillator(), g = ppCtx.createGain(); o.frequency.value = 900; g.gain.value = 0.08;
-    o.connect(g); g.connect(ppCtx.destination); o.start(); o.stop(ppCtx.currentTime + 0.04);
+    o.connect(g); g.connect(volOut(ppCtx)); o.start(); o.stop(ppCtx.currentTime + 0.04);
   } catch (e) { ppCtx = null; }
 }
 function ppAdvance() {

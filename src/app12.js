@@ -117,7 +117,7 @@
   }
   function start() {
     if (!audio()) return;
-    out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = .9; out.connect(volOut(ctx));
     on = true; step = 0; nextT = ctx.currentTime + .12; $("md-go").textContent = "Stop"; run(); timer = setInterval(run, 40);
   }
   function stop() {
@@ -141,7 +141,7 @@
   $("md-real").innerHTML = REAL.map(([t, list], a) => `<h4 class="lib-group">${t}</h4><div class="md-reals">${list.map(([n, who, ch, order, capo, note, url], b) => `<div class="panel md-real"><h4>${n}</h4><p class="muted">${who}</p><p class="md-rc">${ch.split(" ").join(" · ")}${capo ? ` <small>capo at fret ${capo}</small>` : ""}</p><p>${note}</p><div class="md-orders">${order ? `<button type="button" class="btn small" data-real="${a}:${b}">Practise the chords</button>` : ""}<a href="${url}" target="_blank" rel="noopener">Chord page</a><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n + " " + who)}" target="_blank" rel="noopener">Find it on YouTube</a></div></div>`).join("")}</div>`).join("");
   function hearOne(n) {
     if (on || !audio()) return;
-    out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = .9; out.connect(volOut(ctx));
     const v = voicing(n); v.frets.map((f, s) => f === null ? -1 : OPEN_MIDI[s] + f).filter(m => m > 0).forEach((m, k) => note(m, ctx.currentTime + .03 + k * .05, .24));
   }
   const top = () => $("md-name").scrollIntoView({ block: "center", behavior: "smooth" });

@@ -45,6 +45,7 @@ const vidApi = {
   seek: s => { if (!vid) return; s = Math.max(0, Math.min(s, vidApi.dur() || s)); vid.kind === "yt" ? vid.p.seekTo(s, true) : (vid.el.currentTime = s); },
   rate: r => { if (!vid) return; vid.kind === "yt" ? vid.p.setPlaybackRate(r) : (vid.el.playbackRate = r); },
 };
+window.vidVolume = () => { try { if (!vid) return; vid.kind === "yt" ? vid.p && vid.p.setVolume && vid.p.setVolume(vol) : (vid.el.volume = volGain()); } catch (e) {} };
 function vidPause() { try { if (vid && vidApi.playing()) vidApi.pause(); } catch (e) {} }
 function vidTick() {
   if (!vid) return;
@@ -67,7 +68,7 @@ async function loadVideo(text) {
     const el = document.createElement("video"); el.src = r.url; el.playsInline = true; el.preload = "metadata"; el.setAttribute("playsinline", "");
     el.addEventListener("error", () => vidMsg("This file couldn't be loaded. The site that hosts it may block other websites from playing it."));
     el.addEventListener("loadedmetadata", () => vidMsg("Ready. Press Play."));
-    $("vid-media").appendChild(el); vid = { kind: "file", el }; vidMsg("Loading..."); applyMirror(); vidTick(); return;
+    $("vid-media").appendChild(el); vid = { kind: "file", el }; vidVolume(); vidMsg("Loading..."); applyMirror(); vidTick(); return;
   }
   vidMsg("Loading from YouTube...");
   try { await loadYT(); } catch (e) { vidMsg("Couldn't reach YouTube. Check your connection or any ad blocker, then try again."); $("vid-stage").hidden = true; return; }
@@ -77,7 +78,7 @@ async function loadVideo(text) {
     videoId: r.id, host: "https://www.youtube-nocookie.com",
     playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, start: r.start || 0, origin: location.origin },
     events: {
-      onReady: () => { vidMsg("Ready. Press Play."); applyMirror(); },
+      onReady: () => { vidMsg("Ready. Press Play."); applyMirror(); vidVolume(); },
       onError: e => vidMsg([101, 150].includes(e.data) ? "The owner of this video doesn't allow it to be played on other websites. Try another video." : e.data === 100 ? "This video was not found or is private." : "YouTube couldn't play this video. Try another one."),
     },
   });
@@ -99,3 +100,11 @@ try {
   const m = localStorage.getItem("ct-vmirror"); $("vid-mirror").checked = m === null ? hand === "left" : m === "1";
   const u = localStorage.getItem("ct-vurl"); if (u) $("vid-url").value = u;
 } catch (e) {}
+
+// ---- Volume sliders: the same one next to each thing that makes a sound ----
+[["go", "beforebegin"], ["sp-go", "beforebegin"], ["sb-play", "afterend"], ["pp-reset", "afterend"], ["bc-hear", "afterend"], ["md-bpm", "label"], ["cs-all", "afterend"], ["ex-reset", "afterend"], ["tune-strings", "beforebegin"], ["vid-rate", "label"]].forEach(([id, where]) => {
+  const at = where === "label" ? $(id).closest("label") : $(id);
+  at.insertAdjacentHTML(where === "label" ? "afterend" : where, `<label class="vol">Volume <input type="range" min="0" max="100" step="5" aria-label="Volume"> <b></b></label>`);
+});
+document.addEventListener("input", e => { if (e.target.closest(".vol")) setVol(e.target.value); });
+setVol(vol);

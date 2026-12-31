@@ -136,7 +136,7 @@ function click(strong) {
   const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
   o.frequency.value = strong ? 1500 : 1000;
   g.gain.setValueAtTime(strong ? 0.35 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.06);
+  o.connect(g).connect(volOut(audio)); o.start(t); o.stop(t + 0.06);
 }
 let nextAt = 0;
 function tick() {
@@ -334,7 +334,7 @@ function renderTuning() {
     const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
     o.type = "triangle"; o.frequency.value = f[+b.dataset.i];
     g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.4, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
-    o.connect(g).connect(audio.destination); o.start(now); o.stop(now + 2.7);
+    o.connect(g).connect(volOut(audio)); o.start(now); o.stop(now + 2.7);
     document.querySelectorAll(".tbtn").forEach(x => x.classList.remove("ring")); b.classList.add("ring");
     clearTimeout(ringTimer); ringTimer = setTimeout(() => b.classList.remove("ring"), 2600);
   }));

@@ -2,6 +2,22 @@
 let hand = "left";
 try { hand = localStorage.getItem("ct-hand") || "left"; } catch (e) {}
 const $ = id => document.getElementById(id);
+// ---- Volume: one level for every sound on the site. 100 is the loudest. ----
+let vol = 100;
+try { const v = localStorage.getItem("ct-vol"); if (v !== null && +v >= 0 && +v <= 100) vol = +v; } catch (e) {}
+const volOuts = [], volGain = () => (vol / 100) ** 2; // squared, so half way sounds about half as loud
+function volOut(ctx) {
+  let o = volOuts.find(x => x.ctx === ctx);
+  if (!o) { o = { ctx, g: ctx.createGain() }; o.g.gain.value = volGain(); o.g.connect(ctx.destination); volOuts.push(o); }
+  return o.g;
+}
+function setVol(v) {
+  vol = Math.min(100, Math.max(0, +v || 0));
+  try { localStorage.setItem("ct-vol", vol); } catch (e) {}
+  volOuts.forEach(o => o.g.gain.setTargetAtTime(volGain(), o.ctx.currentTime, .015));
+  document.querySelectorAll(".vol").forEach(l => { l.querySelector("input").value = vol; l.querySelector("b").textContent = vol ? vol + "%" : "Off"; });
+  if (window.vidVolume) vidVolume();
+}
 const PCNAME = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 const PCBOTH = PCNAME.map(n => n.length === 1 ? n : { "C#": "C#/Db", Eb: "D#/Eb", "F#": "F#/Gb", Ab: "G#/Ab", Bb: "A#/Bb" }[n]);
 const bothNames = r => PCBOTH[pcOf(r)].replace("/", " / ");
