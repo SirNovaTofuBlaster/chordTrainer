@@ -17,11 +17,14 @@
     ["Harder", "The Deep Calling", "Em Am B7 Em", "B--UD-DU", 70, 1, "Heavy and slow. Let the bass note hang for a beat and a half before you brush the chord."],
     ["Harder", "Fire Circle", "Am Em", "B-xU-UxU", 104, 2, "Tap on beats 2 and 4 where a drum would go. Most of the chord comes from the upstrokes."],
   ].map(([lvl, name, ch, pat, bpm, bars, how]) => ({ lvl, name, chords: ch.split(" "), pat: [...pat], bpm, bars, how, six: name === "Hammock" }));
-  const SONGS = [
-    ["Água que corre", "The Mystic", ["[Am]Água que corre, [D]lava o meu chão", "[Am]Água que corre, [D]leva a aflição", "[Am]Rio abaixo [D]vou devagar", "[Am]Tudo o que é meu [D]sabe voltar"], "Running water, wash my floor. Running water, carry my worry away. Down the river I go slowly. All that is mine knows the way back."],
-    ["Bom dia, sol", "The Gentle Sunrise", ["[C]Bom dia, sol, [Em]entra em mim", "[Fmaj7]Abre a janela [G]do meu jardim", "[C]Bom dia, terra, [Em]pés no chão", "[Fmaj7]Planto a semente [G]com a minha mão"], "Good morning, sun, come into me. Open the window of my garden. Good morning, earth, feet on the ground. I plant the seed with my own hand."],
-    ["Lua mansa", "Moon Waltz", ["[Am]Lua mansa, [Dm]lua cheia", "[E]Vem dançar na [Am]minha aldeia", "[Am]Quem tem medo [Dm]dá a mão", "[E]Canta baixo, [Am]coração"], "Gentle moon, full moon, come and dance in my village. Whoever is afraid, take a hand. Sing softly, my heart."],
-  ];
+  // Groups of chords from one key, the extra ones that add colour, and orders to try.
+  const FAMS = [
+    ["A minor: earthy and calm", "The easiest place to start. No barre chords.", "Am C Dm Em Fmaj7 G", [["D", "brighter than Dm, a hopeful lift"], ["Am7", "softer than Am"], ["Asus2", "open and floating"], ["E", "pulls strongly back to Am"]], ["Am D", "Am Fmaj7 C G", "Am Em Fmaj7 G", "Am G Dm Am"]],
+    ["E minor: deep and grounded", "Em lets the thickest string ring open, so it sounds big and low.", "Em G Am C D", [["Em7", "one finger fewer, softer"], ["Cadd9", "warmer than C"], ["Dsus2", "D without the happy note"], ["B7", "pulls strongly back to Em"]], ["Em D", "Em C G D", "Em Am C D", "Em G D Am"]],
+    ["D minor: dark and prayerful", "Lower and more serious. Good for slow, quiet playing.", "Dm C Am F", [["Dm7", "softer than Dm"], ["Dsus2", "opens Dm up"], ["Fmaj7", "easier than F, and gentler"], ["G", "brighter, lifts the mood"], ["A7", "pulls strongly back to Dm"]], ["Dm C", "Dm F C G", "Dm Am C Dm", "Dm C Am Dm"]],
+    ["C and G: warm and thankful", "The sunny side. Nice after a long minor loop.", "C G Am Em D", [["Cadd9", "warmer than C"], ["Fmaj7", "dreamy, no barre needed"], ["Cmaj7", "lift one finger from C"], ["Dsus4", "resolves back to D"]], ["C G Am Fmaj7", "G Cadd9 Em D", "C Cmaj7 Fmaj7 G", "G D Am C"]],
+    ["Drone chords: the thin string never moves", "The thinnest string is open in every one of these, so one note rings through the whole loop. This gives the trance feel.", "Am Asus2 Em C Fmaj7", [["Cmaj7", "dreamy"], ["Am7", "soft"], ["Cadd9", "warm"]], ["Am Asus2", "Em C Asus2 Em", "Am Cmaj7 Fmaj7 Em", "Fmaj7 Am"]],
+  ].map(([name, note, core, extra, orders]) => ({ name, note, core: core.split(" "), extra, orders: orders.map(o => o.split(" ")) }));
   const OPEN_MIDI = [40, 45, 50, 55, 59, 64], STR = ["thick E", "A", "D", "G", "B", "thin e"];
   const voicing = n => { const c = parseChordText(n); return chordVoicings(c.root, c.type)[0]; };
   const lowest = v => v.frets.findIndex(f => f !== null);
@@ -82,8 +85,11 @@
       step++; nextT += stepLen();
     }
   }
+  function audio() {
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); return true; } catch (e) { $("md-status").textContent = "This browser can't play sound here."; return false; }
+  }
   function start() {
-    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { $("md-status").textContent = "This browser can't play sound here."; return; }
+    if (!audio()) return;
     out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
     on = true; step = 0; nextT = ctx.currentTime + .12; $("md-go").textContent = "Stop"; run(); timer = setInterval(run, 40);
   }
@@ -93,17 +99,33 @@
     $("md-go").textContent = "Play along"; $("md-status").textContent = "Stopped."; slots(-1); chords(-1);
   }
   window.medStop = stop;
+  window.medFams = () => FAMS;
   window.medCheck = () => G.map(x => ({ name: x.name, n: x.pat.length, chords: x.chords.map(c => { const v = voicing(c); return { c, calc: !!v.calc, bass: (OPEN_MIDI[lowest(v)] + v.frets[lowest(v)]) % 12, root: pcOf(parseChordText(c).root) }; }) }));
 
   $("md-list").innerHTML = ["Easy", "Next step", "Harder"].map(l => `<h4 class="lib-group">${l}</h4><div class="md-grid">${G.map((x, i) => x.lvl === l ? `<button type="button" class="panel md-card" data-md="${i}"><b>${x.name}</b><span>${x.chords.join(" · ")}</span><small class="muted">${x.six ? "6/8" : x.pat.length === 6 ? "3/4" : "4/4"}, around ${x.bpm}</small></button>` : "").join("")}</div>`).join("");
-  $("md-songs").innerHTML = SONGS.map(([t, gr, lines, en]) => `<div class="panel"><h4>${t}</h4><p class="muted">Play it with ${gr}.</p><div class="lyrics">${lines.map(l => `<div class="line">${l.replace(/\[([^\]]+)\]/g, '<span class="ch"><b>$1</b></span>')}</div>`).join("")}</div><p class="muted md-en">${en}</p><button type="button" class="btn small" data-song="${gr}">Load this groove</button></div>`).join("");
+  const card = (n, why) => `<button type="button" class="md-ch" data-ch="${n}" aria-label="Hear ${n}"><b>${n}</b>${chordSVG(voicing(n), { label: n })}${why ? `<small>${why}</small>` : ""}</button>`;
+  function fams() {
+    $("md-fams").innerHTML = FAMS.map((f, i) => `<div class="panel md-fam"><h4>${f.name}</h4><p class="muted">${f.note}</p><div class="md-row">${f.core.map(n => card(n)).join("")}</div>
+      <p class="md-sub">For extra colour</p><div class="md-row">${f.extra.map(([n, w]) => card(n, w)).join("")}</div>
+      <p class="md-sub">Orders to try</p><div class="md-orders">${f.orders.map((o, k) => `<button type="button" class="chip" data-order="${i}:${k}">${o.join(" → ")}</button>`).join("")}</div></div>`).join("");
+  }
+  fams();
+  function hearOne(n) {
+    if (on || !audio()) return;
+    out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
+    const v = voicing(n); v.frets.map((f, s) => f === null ? -1 : OPEN_MIDI[s] + f).filter(m => m > 0).forEach((m, k) => note(m, ctx.currentTime + .03 + k * .05, .24));
+  }
   const top = () => $("md-name").scrollIntoView({ block: "center", behavior: "smooth" });
   $("medicine").addEventListener("click", e => {
     let b; if (b = e.target.closest("[data-md]")) { load(G[+b.dataset.md]); top(); }
-    else if (b = e.target.closest("[data-song]")) { load(G.find(x => x.name === b.dataset.song)); top(); }
+    else if (b = e.target.closest("[data-ch]")) hearOne(b.dataset.ch);
+    else if (b = e.target.closest("[data-order]")) {
+      const [i, k] = b.dataset.order.split(":"), o = FAMS[i].orders[k], base = g.base || g;
+      load({ ...base, base, name: o.join(" → "), chords: o, bars: o.length === 2 ? 2 : 1, how: `Strum taken from ${base.name}. Pick a different groove first if you want another strum.` }); top();
+    }
   });
   $("md-go").addEventListener("click", () => on ? stop() : start());
   $("md-bpm").addEventListener("input", e => { bpm = +e.target.value; $("md-bpm-t").textContent = bpm; });
-  document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", () => load(g)));
+  document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", () => { load(g); fams(); }));
   load(G[0]);
 })();
